@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Long Island Family & Movie Guide</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js" crossorigin></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border-color: #e2e8f0;
+      --text-title: #0f172a;
+      --text-body: #1e293b;
+      --text-muted: #64748b;
+      --primary-blue: #0284c7;
+      --cal-green: #059669;
+      --suffolk-color: #0369a1;
+      --suffolk-bg: #e0f2fe;
+      --suffolk-border: #bae6fd;
+      --nassau-color: #4338ca;
+      --nassau-bg: #ede9fe;
+      --nassau-border: #ddd6fe;
+      --dist-color: #065f46;
+      --dist-bg: #d1fae5;
+      --dist-border: #6ee7b7;
+      --time-bg: #fffbeb;
+      --time-border: #f59e0b;
+      --time-text: #78350f;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-body);
+      line-height: 1.45;
+      padding: 8px;
+    }
+    .main-container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      position: relative;
+    }
+
+    /* Lock Screen */
+    .lock-screen-wrap {
+      min-height: calc(100vh - 32px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      text-align: center;
+    }
+    .lock-icon {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+    .lock-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text-title);
+      margin-bottom: 4px;
+    }
+    .lock-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+    .lock-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+    .lock-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      color: #0f172a;
+      background: #f8fafc;
+      outline: none;
+    }
+    .lock-input:focus {
+      border-color: var(--primary-blue);
+      background: #ffffff;
+    }
+    .lock-submit-btn {
+      width: 100%;
+      background: var(--primary-blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lock-submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .lock-error {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      font-size: 0.78rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-align: left;
+    }
+    .lock-tip {
+      margin-top: 14px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .top-card-header {
+      padding: 16px 16px 14px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .top-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+      margin-bottom: 3px;
+    }
+    .top-subtitle {
+      font-size: 0.86rem;
+      color: #64748b;
+      margin-bottom: 12px;
+    }
+    .sync-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .synced-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .synced-pill.warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .synced-pill.err {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .sync-btn {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .sync-btn:hover { background: #e2e8f0; }
+
+    /* Mobile-First 2x2 Grid Segmented Bar (4 columns on wider screens) */
+    .segmented-nav {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 14px;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 640px) {
+      .segmented-nav {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    .seg-tab-btn {
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #64748b;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+    .seg-tab-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: left;
+    }
+    .seg-tab-btn:hover { color: #0f172a; background: rgba(255,255,255,0.5); }
+    .seg-tab-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #e2e8f0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .seg-count {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+      flex-shrink: 0;
+    }
+    .seg-tab-btn.active .seg-count {
+      background: #dbeafe;
+      color: #0284c7;
+    }
+
+    .controls-wrapper { display: flex; flex-direction: column; gap: 10px; }
+    .nav-top-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .tab-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn, .movie-pill-btn {
+      background: #f1f5f9;
+      border: 1px solid var(--border-color);
+      color: #475569;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tab-btn.active { background: var(--primary-blue); border-color: var(--primary-blue); color: #ffffff; }
+    .tab-btn.green-tab.active { background: var(--cal-green); border-color: var(--cal-green); color: #ffffff; }
+    .tab-btn.batch-tab { background: #fdf4ff; border-color: #f0abfc; color: #86198f; }
+    .tab-btn.batch-tab.active { background: #9333ea; border-color: #9333ea; color: #ffffff; }
+    .movie-pill-btn.active { background: #be185d; border-color: #be185d; color: #ffffff; }
+
+    .filter-toggle-btn {
+      background: #0f172a;
+      border: 1px solid #0f172a;
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .filter-toggle-btn.active-filters { background: #0284c7; border-color: #0284c7; }
+    .filter-badge-dot { background: #f59e0b; color: #0f172a; font-size: 0.68rem; font-weight: 900; padding: 1px 6px; border-radius: 10px; }
+
+    .search-and-sort-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; }
+    @media (min-width: 640px) {
+      .search-and-sort-group { width: auto; }
+    }
+    .search-field {
+      flex: 1 1 150px;
+      padding: 6px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      font-size: 0.8rem;
+      color: #0f172a;
+      outline: none;
+      background: #f8fafc;
+    }
+    .search-field:focus { background: #ffffff; border-color: var(--primary-blue); }
+
+    .sort-select {
+      padding: 6px 11px;
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #f8fafc;
+      cursor: pointer;
+      outline: none;
+    }
+    .sort-select:focus { border-color: var(--cal-green); background: #ffffff; }
+
+    .collapsible-drawer {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .category-chips-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .category-chip-btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .category-chip-btn.active { background: var(--primary-blue); border-color: var(--primary-blue); color: #ffffff; }
+    .sliders-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .slider-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .slider-title-row { display: flex; justify-content: space-between; align-items: center; }
+    .slider-title-text { font-size: 0.75rem; font-weight: 800; color: var(--text-title); }
+    .slider-val-badge { background: var(--primary-blue); color: #ffffff; font-size: 0.69rem; font-weight: 800; padding: 1px 7px; border-radius: 10px; }
+    .slider-val-badge.green { background: #059669; }
+    .slider-val-badge.amber { background: #d97706; }
+    .slider-val-badge.indigo { background: #4f46e5; }
+    .draggable-range { width: 100%; cursor: pointer; margin: 3px 0; accent-color: var(--primary-blue); }
+    .preset-pills-row { display: flex; flex-wrap: wrap; gap: 4px; }
+    .preset-pill-btn { font-size: 0.67rem; font-weight: 700; background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; padding: 2px 6px; border-radius: 4px; cursor: pointer; }
+
+    .event-entry { padding: 15px 16px; background: #ffffff; border-bottom: 1px solid var(--border-color); }
+    .event-entry:hover { background-color: #f8fafc; }
+    .tags-container { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 7px; }
+    .badge-chip { font-size: 0.71rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border-color); background: #f1f5f9; color: #334155; display: inline-flex; align-items: center; gap: 4px; }
+    .category-badge.nature { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .category-badge.history { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .category-badge.maritime { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+    .category-badge.space { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+    .category-badge.theatre { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
+    .category-badge.art { background: #fce7f3; color: #9d174d; border-color: #f9a8d4; }
+    .badge-chip.county-suffolk { background: var(--suffolk-bg); border-color: var(--suffolk-border); color: var(--suffolk-color); }
+    .badge-chip.county-nassau { background: var(--nassau-bg); border-color: var(--nassau-border); color: var(--nassau-color); }
+    .badge-chip.distance { background: var(--dist-bg); border-color: var(--dist-border); color: var(--dist-color); font-weight: 800; }
+    .badge-chip.admission { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    .badge-chip.added-date-badge { background: #f3e8ff; border-color: #d8b4fe; color: #6b21a8; font-weight: 800; }
+    .card-top-actions { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+    .favorite-star-btn { background: #ffffff; border: 1.5px solid #cbd5e1; color: #475569; font-size: 0.73rem; font-weight: 700; padding: 3px 9px; border-radius: 6px; cursor: pointer; }
+    .favorite-star-btn.starred { background: #fef3c7; border-color: #f59e0b; color: #92400e; font-weight: 800; }
+    .delete-entry-btn { background: #ffffff; border: 1.5px solid #fecaca; color: #dc2626; font-size: 0.73rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; cursor: pointer; transition: all 0.15s; }
+    .delete-entry-btn:hover { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+    .event-heading { font-size: 1.1rem; font-weight: 800; color: var(--text-title); margin-bottom: 6px; }
+    .event-heading a { color: var(--text-title); text-decoration: underline; }
+    .datetime-callout-box { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 7px; background: var(--time-bg); border: 1.5px solid var(--time-border); color: var(--time-text); font-size: 0.8rem; font-weight: 800; padding: 3px 10px; border-radius: 6px; margin-bottom: 7px; }
+    .location-text { font-size: 0.82rem; color: #475569; margin-bottom: 6px; }
+    .desc-text { font-size: 0.86rem; color: var(--text-body); line-height: 1.48; margin-bottom: 10px; }
+    .link-action-area { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background-color: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 7px 11px; }
+    .direct-url-anchor { font-size: 0.76rem; font-weight: 700; color: #0284c7; text-decoration: underline; word-break: break-all; flex: 1 1 200px; }
+    .action-buttons-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cal-button-link, .action-button-link, .imdb-button-link { color: #ffffff; font-size: 0.74rem; font-weight: 700; text-decoration: none; padding: 5px 11px; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px; border: none; cursor: pointer; }
+    .cal-button-link { background: var(--cal-green); }
+    .action-button-link { background: var(--primary-blue); }
+    .imdb-button-link { background: #f5c518; color: #0f172a; font-weight: 800; border: 1px solid #eab308; }
+    .imdb-button-link:hover { background: #eab308; }
+    .section-bar { padding: 10px 16px; background: #f8fafc; border-bottom: 1px solid var(--border-color); font-size: 0.96rem; font-weight: 800; color: var(--text-title); }
+    .feed-footer { padding: 14px; text-align: center; background: #f8fafc; border-top: 1px solid var(--border-color); font-size: 0.76rem; color: var(--text-muted); }
+
+    /* Confirmation Modal — Centered in the user's current viewport */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+    .modal-card {
+      background: #ffffff;
+      border-radius: 14px;
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.28);
+      border: 1px solid #e2e8f0;
+    }
+    .modal-title { font-size: 1.1rem; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
+    .modal-body { font-size: 0.86rem; color: #475569; margin-bottom: 16px; line-height: 1.5; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .btn-cancel { background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; font-size: 0.8rem; font-weight: 700; padding: 7px 14px; border-radius: 8px; cursor: pointer; }
+    .btn-danger { background: #dc2626; border: 1px solid #dc2626; color: #ffffff; font-size: 0.8rem; font-weight: 700; padding: 7px 14px; border-radius: 8px; cursor: pointer; }
+    .btn-danger:disabled { opacity: 0.6; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useCallback } = React;
+
+    const DEFAULT_SUPABASE_URL = 'https://fdesfjllxulzomdocjjd.supabase.co';
+    const DEFAULT_SUPABASE_KEY = 'sb_publishable_3GhR0TmoNUuiOTbUM6lkhw_BQBdwcVb';
+    const STORAGE_KEY_SAVED = 'li_supabase_saved_slugs_v1';
+    const STORAGE_KEY_SB_CFG = 'li_supabase_config_v1';
+    const STORAGE_KEY_ACCESS = 'li_supabase_private_access_key_v1';
+
+    function readAndCleanHashKey() {
+      try {
+        const hash = window.location.hash || '';
+        const match = hash.match(/(?:^#|&)key=([^&]+)/i);
+        if (match && match[1]) {
+          const extracted = decodeURIComponent(match[1]).trim();
+          if (extracted) {
+            window.localStorage.setItem(STORAGE_KEY_ACCESS, extracted);
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            return extracted;
+          }
+        }
+      } catch (e) {}
+      try {
+        return window.localStorage.getItem(STORAGE_KEY_ACCESS) || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function getLocalTodayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function extractDateIso(rawVal, fallbackIso) {
+      if (!rawVal) return fallbackIso || getLocalTodayIso();
+      const s = String(rawVal).trim();
+      const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (m) return m[1];
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        const y = d.getFullYear();
+        const mo = String(d.getMonth() + 1).padStart(2, '0');
+        const da = String(d.getDate()).padStart(2, '0');
+        return `${y}-${mo}-${da}`;
+      }
+      return fallbackIso || getLocalTodayIso();
+    }
+
+    function formatShortAddedDate(isoDateStr) {
+      if (!isoDateStr) return 'Recently';
+      const clean = String(isoDateStr).slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) return clean;
+      const d = new Date(clean + 'T12:00:00');
+      if (isNaN(d.getTime())) return clean;
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    const SPECIFIC_MOVIE_ANNOUNCEMENT_URLS = {
+      'wildwood': 'https://www.laika.com/our-films/wildwood',
+      'the cat in the hat': 'https://www.catinthehatfilm.com/',
+      'space cadet': 'https://www.animationmagazine.net/2026/10/viva-launches-space-cadet-in-select-theaters-new-trailer/',
+      'festive fun with peppa cinema experience': 'https://www.fandango.com/festive-fun-with-peppa-cinema-experience-2026-247788/movie-overview',
+      'hexed': 'https://www.imdb.com/find/?q=Hexed+Disney+Animation&s=tt',
+      'léo, the song of the oceans (the last whale singer)': 'https://www.telescopeanimation.com/the-last-whale-singer/',
+      'léo, the song of the oceans': 'https://www.telescopeanimation.com/the-last-whale-singer/',
+      'the last whale singer': 'https://www.telescopeanimation.com/the-last-whale-singer/',
+      'the angry birds movie 3': 'https://www.rovio.com/articles/sega-rovio-and-prime-focus-studios-set-to-produce-the-angry-birds-movie-3/',
+      'ice age: boiling point': 'https://www.imdb.com/find/?q=Ice+Age+Boiling+Point&s=tt',
+      'gatto': 'https://www.pixar.com/',
+      'ally': 'https://www.worldofreel.com/blog/2026/10/9/bong-joon-hos-ally-gets-july-2027-release-in-france-pointing-to-cannes-premiere',
+      'the bluey movie': 'https://www.bluey.tv/blog/bluey-movie-announcement/'
+    };
+
+    function resolveSpecificMovieAnnouncementUrl(title, rawUrl) {
+      const key = String(title || '').trim().toLowerCase();
+      const u = String(rawUrl || '').trim();
+      const isGenericListPage =
+        !u ||
+        u === '#' ||
+        u.includes('movies-coming-soon') ||
+        u.includes('promote-visionquest-upcoming-films') ||
+        u === 'https://www.fandango.com' ||
+        u === 'https://www.fandango.com/';
+      if (isGenericListPage && SPECIFIC_MOVIE_ANNOUNCEMENT_URLS[key]) {
+        return SPECIFIC_MOVIE_ANNOUNCEMENT_URLS[key];
+      }
+      if (SPECIFIC_MOVIE_ANNOUNCEMENT_URLS[key] && (u.includes('visionquest') || u.includes('GenreFilter=Animated'))) {
+        return SPECIFIC_MOVIE_ANNOUNCEMENT_URLS[key];
+      }
+      return u && u !== '#' ? u : `https://www.fandango.com/search?q=${encodeURIComponent(title || '')}`;
+    }
+
+    function resolveImdbUrl(title, year, extraMeta) {
+      if (extraMeta && typeof extraMeta === 'object') {
+        if (extraMeta.imdb_url && String(extraMeta.imdb_url).includes('imdb.com')) {
+          return String(extraMeta.imdb_url);
+        }
+        if (extraMeta.imdb_id && /^tt\d+$/.test(String(extraMeta.imdb_id))) {
+          return `https://www.imdb.com/title/${extraMeta.imdb_id}/`;
+        }
+      }
+      const cleanTitle = String(title || '').replace(/\s*\(.*?\)\s*/g, ' ').trim();
+      const q = year ? `${cleanTitle} ${year}` : cleanTitle;
+      return `https://www.imdb.com/find/?q=${encodeURIComponent(q)}&s=tt`;
+    }
+
+    function isWithinOneMonthCutoff(isoDateStr) {
+      if (!isoDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(String(isoDateStr).slice(0, 10))) return true;
+      const today = new Date(getLocalTodayIso() + 'T00:00:00');
+      const release = new Date(String(isoDateStr).slice(0, 10) + 'T00:00:00');
+      if (isNaN(release.getTime())) return true;
+      const diffDays = (today - release) / (1000 * 60 * 60 * 24);
+      return diffDays <= 31;
+    }
+
+    function isEventHappeningToday(item, todayIso) {
+      if (!item) return false;
+      const itemDate = String(item.date || '').slice(0, 10);
+      if (itemDate === todayIso) return true;
+      if (String(item.section || '').toLowerCase() === 'today' && itemDate === todayIso) return true;
+
+      const todayObj = new Date(todayIso + 'T12:00:00');
+      const monthName = todayObj.toLocaleDateString('en-US', { month: 'long' }).toLowerCase();
+      const shortMonth = todayObj.toLocaleDateString('en-US', { month: 'short' }).toLowerCase();
+      const dayNum = todayObj.getDate();
+      const disp = String(item.displayDate || '').toLowerCase();
+      if (disp.includes(monthName) || disp.includes(shortMonth)) {
+        const rangeMatch = disp.match(/(\d{1,2})\s*[–—-]\s*(\d{1,2})/);
+        if (rangeMatch) {
+          const startD = parseInt(rangeMatch[1], 10);
+          const endD = parseInt(rangeMatch[2], 10);
+          if (dayNum >= startD && dayNum <= endD) return true;
+        }
+      }
+      return false;
+    }
+
+    function isEventTodayOrFuture(item, todayIso) {
+      if (!item) return false;
+      if (isEventHappeningToday(item, todayIso)) return true;
+      const itemDate = String(item.date || '').slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(itemDate)) {
+        return itemDate >= todayIso;
+      }
+      return true;
+    }
+
+    const CATEGORY_LIST = [
+      { name: 'Nature & Farm', icon: '🌻' },
+      { name: 'Living History & Heritage', icon: '🚂' },
+      { name: 'Maritime & Waters', icon: '⛵' },
+      { name: 'Planetarium & Space', icon: '🌌' },
+      { name: 'Live Music & Theatre', icon: '🎭' },
+      { name: 'Studio Art & Play', icon: '🎨' }
+    ];
+
+    function safeLoadJSON(key, fallback) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return fallback;
+    }
+
+    function safeSaveJSON(key, val) {
+      try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    function parseTimeClockToHour(clockStr) {
+      if (!clockStr) return null;
+      const s = String(clockStr).trim();
+      const ampmMatch = s.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i);
+      if (ampmMatch) {
+        let h = parseInt(ampmMatch[1], 10);
+        const mins = ampmMatch[2] ? parseInt(ampmMatch[2], 10) : 0;
+        const ap = ampmMatch[3].toLowerCase();
+        if (ap === 'pm' && h < 12) h += 12;
+        if (ap === 'am' && h === 12) h = 0;
+        return h + mins / 60.0;
+      }
+      const isoMatch = s.match(/^(\d{1,2}):(\d{2})/);
+      if (isoMatch) {
+        return parseInt(isoMatch[1], 10) + parseInt(isoMatch[2], 10) / 60.0;
+      }
+      return null;
+    }
+
+    function formatTimeRange(startTime, endTime, fallbackText) {
+      const fmtSingle = (t) => {
+        if (!t) return '';
+        const s = String(t).trim();
+        if (/am|pm/i.test(s)) return s;
+        const m = s.match(/^(\d{1,2}):(\d{2})/);
+        if (!m) return s;
+        let h = parseInt(m[1], 10);
+        const mins = m[2];
+        const ap = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return `${h}:${mins} ${ap}`;
+      };
+      const st = fmtSingle(startTime);
+      const et = fmtSingle(endTime);
+      if (st && et) return `${st} – ${et}`;
+      if (st) return st;
+      return fallbackText || 'All Day / Check Hours';
+    }
+
+    function formatDisplayDate(isoDateStr, fallbackStr) {
+      if (!isoDateStr) return fallbackStr || 'Open Year-Round';
+      const s = String(isoDateStr).trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const d = new Date(s + 'T12:00:00');
+      if (isNaN(d.getTime())) return s;
+      return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function formatHourLabel(hVal) {
+      if (hVal <= 0) return '12:00 AM (Any)';
+      if (hVal >= 24) return '11:59 PM (Any)';
+      const h = Math.floor(hVal);
+      const ampm = h < 12 || h === 24 ? 'AM' : 'PM';
+      let displayH = h % 12;
+      if (displayH === 0) displayH = 12;
+      return `${displayH}:00 ${ampm}`;
+    }
+
+    function getThemeInfo(category, title) {
+      const t = (String(title) + ' ' + String(category)).toLowerCase();
+      if (t.includes('railroad') || t.includes('carriage') || t.includes('living history') || t.includes('historic') || t.includes('sagamore') || t.includes('sands point') || t.includes('museum')) {
+        return { theme: 'history', icon: '🚂', label: 'Living History & Heritage' };
+      } else if (t.includes('planetarium') || t.includes('sky') || t.includes('astronomy') || t.includes('space')) {
+        return { theme: 'space', icon: '🌌', label: 'Planetarium & Space' };
+      } else if (t.includes('theatre') || t.includes('concert') || t.includes('music') || t.includes('broadway') || t.includes('cabaret') || t.includes('show')) {
+        return { theme: 'theatre', icon: '🎭', label: 'Live Music & Theatre' };
+      } else if (t.includes('maritime') || t.includes('shoreline') || t.includes('sound') || t.includes('waterfront') || t.includes('bay') || t.includes('oyster') || t.includes('montauk') || t.includes('beach')) {
+        return { theme: 'maritime', icon: '⛵', label: 'Maritime & Waters' };
+      } else if (t.includes('studio art') || t.includes('moca') || t.includes('artisan') || t.includes('trunk-or-treat') || t.includes('street fair') || t.includes('library') || t.includes('storytime')) {
+        return { theme: 'art', icon: '🎨', label: 'Studio Art & Play' };
+      }
+      return { theme: 'nature', icon: '🌻', label: 'Nature & Farm' };
+    }
+
+    function getDaysUntilRelease(isoDate) {
+      if (!isoDate) return null;
+      const now = new Date(getLocalTodayIso() + 'T00:00:00');
+      const target = new Date(String(isoDate).slice(0, 10) + 'T00:00:00');
+      const diffDays = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+      if (isNaN(diffDays)) return null;
+      if (diffDays === 0) return 'Opens Today!';
+      if (diffDays < 0) return `In Theaters (${Math.abs(diffDays)}d ago)`;
+      return `Opens in ${diffDays} days`;
+    }
+
+    function LongIslandSupabaseApp() {
+      const [activeView, setActiveView] = useState('events');
+      const todayIso = useMemo(() => getLocalTodayIso(), []);
+
+      const savedCfg = useMemo(() => safeLoadJSON(STORAGE_KEY_SB_CFG, {
+        url: DEFAULT_SUPABASE_URL,
+        key: DEFAULT_SUPABASE_KEY
+      }), []);
+
+      const [sbUrl, setSbUrl] = useState(savedCfg.url || DEFAULT_SUPABASE_URL);
+      const [sbKey, setSbKey] = useState(savedCfg.key || DEFAULT_SUPABASE_KEY);
+      const [showDbConfig, setShowDbConfig] = useState(false);
+
+      // Private bookmark key state
+      const [accessKey, setAccessKey] = useState(() => readAndCleanHashKey());
+      const [keyInput, setKeyInput] = useState('');
+      const [authState, setAuthState] = useState(() => (readAndCleanHashKey() ? 'checking' : 'locked'));
+      const [authError, setAuthError] = useState('');
+
+      const [syncStatus, setSyncStatus] = useState('🔄 Connecting to Supabase...');
+      const [syncBadgeType, setSyncBadgeType] = useState('warn');
+
+      const [events, setEvents] = useState([]);
+      const [places, setPlaces] = useState([]);
+      const [movies, setMovies] = useState([]);
+      const [savedSlugs, setSavedSlugs] = useState(() => safeLoadJSON(STORAGE_KEY_SAVED, []));
+
+      const [pendingDeleteItem, setPendingDeleteItem] = useState(null);
+      const [isDeleting, setIsDeleting] = useState(false);
+      const [deleteErrorMsg, setDeleteErrorMsg] = useState('');
+
+      const [showFiltersDrawer, setShowFiltersDrawer] = useState(false);
+      const [selectedCounty, setSelectedCounty] = useState('all');
+      const [selectedTimeframe, setSelectedTimeframe] = useState('all');
+      const [selectedCategories, setSelectedCategories] = useState([]);
+      const [maxRadius, setMaxRadius] = useState(100);
+      const [maxPrice, setMaxPrice] = useState(200);
+      const [minStartHour, setMinStartHour] = useState(0);
+      const [maxEndHour, setMaxEndHour] = useState(24);
+      const [searchQuery, setSearchQuery] = useState('');
+
+      const [placeSortBy, setPlaceSortBy] = useState('added_desc');
+      const [showLatestBatchOnly, setShowLatestBatchOnly] = useState(false);
+
+      const [movieYearFilter, setMovieYearFilter] = useState('all');
+      const [movieRatingFilter, setMovieRatingFilter] = useState('all');
+      const [movieToddlerOnly, setMovieToddlerOnly] = useState(false);
+      const [movieSearchQuery, setMovieSearchQuery] = useState('');
+
+      useEffect(() => { safeSaveJSON(STORAGE_KEY_SAVED, savedSlugs); }, [savedSlugs]);
+
+      const getSlug = useCallback((item) => String(item.unique_slug || item.title || item.id).trim().toLowerCase(), []);
+      const isItemSaved = useCallback((item) => savedSlugs.includes(getSlug(item)), [savedSlugs, getSlug]);
+
+      const buildRowQueryFilter = useCallback((item) => {
+        const hasRealDbId = item.dbId !== undefined && item.dbId !== null;
+        return hasRealDbId
+          ? `id=eq.${encodeURIComponent(item.dbId)}`
+          : `unique_slug=eq.${encodeURIComponent(item.rawSlug || item.unique_slug || '')}`;
+      }, []);
+
+      const lockApp = useCallback(() => {
+        try { window.localStorage.removeItem(STORAGE_KEY_ACCESS); } catch (e) {}
+        setAccessKey('');
+        setKeyInput('');
+        setEvents([]);
+        setPlaces([]);
+        setMovies([]);
+        setAuthError('');
+        setAuthState('locked');
+      }, []);
+
+      const syncFromSupabase = useCallback(async (overrideUrl, overrideKey, overrideAccessKey) => {
+        const cleanUrl = String(overrideUrl || sbUrl || DEFAULT_SUPABASE_URL).trim().replace(/\/+$/, '');
+        const cleanKey = String(overrideKey || sbKey || DEFAULT_SUPABASE_KEY).trim();
+        const activeSecret = String(overrideAccessKey !== undefined ? overrideAccessKey : accessKey).trim();
+
+        if (!activeSecret) {
+          setAuthState('locked');
+          return;
+        }
+
+        setSyncStatus('🔄 Syncing from Supabase...');
+        setSyncBadgeType('warn');
+
+        try {
+          // 1. Verify secret key via Supabase RPC before loading rows
+          const verifyResp = await fetch(`${cleanUrl}/rest/v1/rpc/verify_access_key`, {
+            method: 'POST',
+            headers: {
+              apikey: cleanKey,
+              'x-client-info': activeSecret,
+              'Content-Type': 'application/json',
+              Accept: 'application/json'
+            },
+            body: '{}'
+          });
+
+          if (verifyResp.status === 404) {
+            setAuthError('The verify_access_key() function was not found in Supabase. Please run Step 1 SQL in your Supabase SQL Editor first.');
+            setAuthState('locked');
+            return;
+          }
+
+          if (!verifyResp.ok) {
+            const errTxt = await verifyResp.text();
+            setAuthError(`Supabase error (${verifyResp.status}): ${errTxt.slice(0, 100)}`);
+            setAuthState('locked');
+            return;
+          }
+
+          const isAuthorized = await verifyResp.json();
+          if (isAuthorized !== true) {
+            try { window.localStorage.removeItem(STORAGE_KEY_ACCESS); } catch (e) {}
+            setAccessKey('');
+            setAuthError('Invalid access key. Check your secret bookmark link or re-enter your key.');
+            setAuthState('locked');
+            return;
+          }
+
+          // Key is verified — persist locally and unlock UI
+          try { window.localStorage.setItem(STORAGE_KEY_ACCESS, activeSecret); } catch (e) {}
+          setAccessKey(activeSecret);
+          setAuthError('');
+          setAuthState('unlocked');
+
+          // 2. Fetch live rows with apikey + x-client-info secret header
+          const endpoint = `${cleanUrl}/rest/v1/daily_research?select=*&order=event_date.asc.nullslast,start_time.asc.nullslast`;
+          const response = await fetch(endpoint, {
+            method: 'GET',
+            headers: {
+              apikey: cleanKey,
+              'x-client-info': activeSecret,
+              Accept: 'application/json'
+            }
+          });
+
+          if (!response.ok) {
+            const errText = await response.text();
+            setSyncStatus(`⚠️ Supabase HTTP ${response.status}: ${errText.slice(0, 60)}`);
+            setSyncBadgeType('err');
+            return;
+          }
+
+          const rows = await response.json();
+          if (!Array.isArray(rows) || rows.length === 0) {
+            setEvents([]);
+            setPlaces([]);
+            setMovies([]);
+            setSyncStatus('🟡 Connected to Supabase (0 rows in daily_research)');
+            setSyncBadgeType('warn');
+            return;
+          }
+
+          const nextEvents = [];
+          const nextPlaces = [];
+          const nextMovies = [];
+          const dbStarred = [];
+          let hasIsSavedColInDb = false;
+
+          rows.forEach((r, idx) => {
+            const rawSlug = String(r.unique_slug || r.id || `row-${idx}`).trim();
+            const slug = rawSlug.toLowerCase();
+
+            if ('is_saved' in r || 'saved' in r) {
+              hasIsSavedColInDb = true;
+            }
+            if (r.is_saved === true || r.saved === true) {
+              dbStarred.push(slug);
+            }
+
+            const extraMeta = r.extra_metadata && typeof r.extra_metadata === 'object' ? r.extra_metadata : {};
+            const tabHint = String(
+              r.tab_type || r.record_type || r.item_type || r.section || r.type || r.category || ''
+            ).toLowerCase();
+
+            const title = String(r.title || r.event_title || r.place_name || r.movie_title || r.name || 'Untitled Listing').trim();
+            const rawDate = r.event_date || r.release_date || r.date || null;
+            const distNum = r.distance_miles !== null && r.distance_miles !== undefined && r.distance_miles !== ''
+              ? Number(r.distance_miles)
+              : (r.distance !== null && r.distance !== undefined ? Number(r.distance) : null);
+            const priceNum = r.price_numeric !== null && r.price_numeric !== undefined && r.price_numeric !== ''
+              ? Number(r.price_numeric)
+              : (r.price !== null && r.price !== undefined ? Number(r.price) : null);
+
+            const startH = parseTimeClockToHour(r.start_time || r.time);
+            const endH = parseTimeClockToHour(r.end_time) || (startH !== null ? Math.min(24, startH + 2) : null);
+
+            const isMovie =
+              tabHint.includes('movie') ||
+              tabHint.includes('theater') ||
+              tabHint.includes('cinema') ||
+              Boolean(r.mpaa_rating || r.rating || r.studio || r.distributor || extraMeta.mpaa_rating || extraMeta.studio);
+
+            const isPlace =
+              !isMovie && (
+                tabHint.includes('place') ||
+                tabHint.includes('explore') ||
+                tabHint.includes('destination') ||
+                tabHint.includes('evergreen') ||
+                (!rawDate && !r.start_time)
+              );
+
+            if (isMovie) {
+              const ratingStr = String(r.mpaa_rating || r.rating || extraMeta.mpaa_rating || 'PG').trim();
+              const iso = rawDate ? String(rawDate).slice(0, 10) : '2026-11-06';
+
+              if (!isWithinOneMonthCutoff(iso)) {
+                return;
+              }
+
+              const yr = String(r.release_year || extraMeta.release_year || iso.slice(0, 4));
+              const rawMovieUrl = String(r.source_url || r.website_url || r.url || extraMeta.official_url || '');
+              const specificAnnouncementUrl = resolveSpecificMovieAnnouncementUrl(title, rawMovieUrl);
+              const imdbUrl = resolveImdbUrl(title, yr, extraMeta);
+
+              nextMovies.push({
+                id: r.id || `mov-sb-${idx}`,
+                dbId: r.id !== undefined ? r.id : null,
+                rawSlug,
+                unique_slug: slug,
+                title,
+                date: iso,
+                displayDate: formatDisplayDate(iso, r.display_date || iso),
+                isoDate: iso,
+                year: yr,
+                platform: String(r.platform || extraMeta.platform || r.venue_name || 'In Theaters'),
+                studio: String(r.studio || r.distributor || extraMeta.studio || r.organizer || 'Major Studio'),
+                rating: ratingStr,
+                ratingType: ratingStr.toUpperCase().startsWith('G') ? 'g' : 'pg',
+                badgeLabel: String(r.category || r.genre || 'Theatrical Release'),
+                audience: String(r.age_group || r.target_audience || extraMeta.target_age_group || 'All Ages & Families'),
+                toddlerFriendly: Boolean(r.toddler_friendly || extraMeta.toddler_friendly || ratingStr.toUpperCase().startsWith('G') || String(r.age_group || '').toLowerCase().includes('toddler')),
+                desc: String(r.description || r.synopsis || r.summary || ''),
+                url: specificAnnouncementUrl,
+                imdbUrl
+              });
+            } else if (isPlace) {
+              const rawAddedVal =
+                r.created_at ||
+                r.research_date ||
+                r.inserted_at ||
+                r.added_date ||
+                r.updated_at ||
+                extraMeta.added_date ||
+                extraMeta.created_at ||
+                rawDate ||
+                todayIso;
+              const addedDateIso = extractDateIso(rawAddedVal, todayIso);
+              const addedTimestamp = String(rawAddedVal || addedDateIso);
+
+              nextPlaces.push({
+                id: r.id || `pl-sb-${idx}`,
+                dbId: r.id !== undefined ? r.id : null,
+                rawSlug,
+                unique_slug: slug,
+                title,
+                date: rawDate ? String(rawDate).slice(0, 10) : todayIso,
+                addedDateIso,
+                addedTimestamp,
+                addedDisplayDate: formatShortAddedDate(addedDateIso),
+                displayDate: r.season_hours || r.display_date || (rawDate ? formatDisplayDate(rawDate) : 'Open Year-Round'),
+                time: formatTimeRange(r.start_time, r.end_time, r.hours || r.time_text || 'Daily'),
+                startHour: startH,
+                endHour: endH,
+                county: String(r.county || 'Suffolk'),
+                town: String(r.town || r.city || ''),
+                distance: distNum,
+                price: priceNum,
+                admission: String(r.admission_details || r.price_text || (priceNum === 0 ? 'Free Admission' : priceNum !== null ? `$${priceNum}` : 'See Website')),
+                age: String(r.age_group || r.best_for_ages || extraMeta.target_age_group || 'All Ages & Families'),
+                category: String(r.category || 'Nature & Farm'),
+                venue: String(r.venue_name || r.venue || title),
+                address: String(r.address || r.location_address || `${r.town || 'Long Island'}, NY`),
+                description: String(r.description || r.highlights || r.summary || ''),
+                url: String(r.source_url || r.website_url || r.url || '#')
+              });
+            } else {
+              const iso = rawDate ? String(rawDate).slice(0, 10) : '2099-12-31';
+              const candidateEvent = {
+                id: r.id || `ev-sb-${idx}`,
+                dbId: r.id !== undefined ? r.id : null,
+                rawSlug,
+                unique_slug: slug,
+                section: iso === todayIso ? 'Today' : 'Upcoming',
+                title,
+                date: iso,
+                displayDate: formatDisplayDate(iso, r.display_date),
+                time: formatTimeRange(r.start_time, r.end_time, r.time_text),
+                startHour: startH,
+                endHour: endH,
+                county: String(r.county || 'Suffolk'),
+                town: String(r.town || r.city || ''),
+                distance: distNum,
+                price: priceNum,
+                admission: String(r.admission_details || r.price_text || (priceNum === 0 ? 'Free Admission' : priceNum !== null ? `$${priceNum}` : 'See Website')),
+                age: String(r.age_group || extraMeta.target_age_group || 'All Ages & Families'),
+                category: String(r.category || 'Nature & Farm'),
+                venue: String(r.venue_name || r.venue || ''),
+                address: String(r.address || r.location_address || `${r.town || 'Long Island'}, NY`),
+                description: String(r.description || r.summary || ''),
+                url: String(r.source_url || r.website_url || r.url || '#')
+              };
+
+              if (isEventTodayOrFuture(candidateEvent, todayIso)) {
+                nextEvents.push(candidateEvent);
+              }
+            }
+          });
+
+          setEvents(nextEvents);
+          setPlaces(nextPlaces);
+          setMovies(nextMovies);
+          if (hasIsSavedColInDb) {
+            setSavedSlugs((prev) => Array.from(new Set([...prev, ...dbStarred])));
+          }
+
+          setSyncStatus(`🟢 ${nextEvents.length + nextPlaces.length + nextMovies.length} active listings synced from Supabase`);
+          setSyncBadgeType('ok');
+        } catch (err) {
+          const msg = err && err.message ? err.message : 'Failed to fetch';
+          if (authState !== 'unlocked') {
+            setAuthError(`Could not reach Supabase (${msg}). Check that your Supabase project is Active.`);
+            setAuthState('locked');
+          } else {
+            setSyncStatus(`⚠️ Network/CORS Error: ${msg}`);
+            setSyncBadgeType('err');
+          }
+        }
+      }, [sbUrl, sbKey, accessKey, todayIso, authState]);
+
+      useEffect(() => {
+        if (accessKey) {
+          syncFromSupabase(sbUrl, sbKey, accessKey);
+        }
+      }, []);
+
+      const handleUnlockSubmit = (e) => {
+        e.preventDefault();
+        const trimmed = keyInput.trim();
+        if (!trimmed) return;
+        setAuthError('');
+        setAuthState('checking');
+        syncFromSupabase(sbUrl, sbKey, trimmed);
+      };
+
+      const toggleSaved = useCallback(async (item) => {
+        const slug = getSlug(item);
+        const currentlySaved = savedSlugs.includes(slug);
+        const nextSavedState = !currentlySaved;
+
+        setSavedSlugs((prev) => {
+          const next = nextSavedState ? Array.from(new Set([...prev, slug])) : prev.filter((x) => x !== slug);
+          safeSaveJSON(STORAGE_KEY_SAVED, next);
+          return next;
+        });
+
+        const cleanUrl = String(sbUrl || DEFAULT_SUPABASE_URL).trim().replace(/\/+$/, '');
+        const cleanKey = String(sbKey || DEFAULT_SUPABASE_KEY).trim();
+        const queryParam = buildRowQueryFilter(item);
+
+        try {
+          const patchEndpoint = `${cleanUrl}/rest/v1/daily_research?${queryParam}`;
+          const resp = await fetch(patchEndpoint, {
+            method: 'PATCH',
+            headers: {
+              apikey: cleanKey,
+              'x-client-info': accessKey,
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+              Prefer: 'return=representation'
+            },
+            body: JSON.stringify({ is_saved: nextSavedState })
+          });
+
+          if (!resp.ok) {
+            setSyncStatus(`⚠️ Save DB Error (${resp.status})`);
+            setSyncBadgeType('warn');
+            return;
+          }
+
+          const updatedRows = await resp.json();
+          if (!Array.isArray(updatedRows) || updatedRows.length === 0) {
+            setSyncStatus('⚠️ Saved locally — Supabase UPDATE policy blocked write');
+            setSyncBadgeType('warn');
+            return;
+          }
+
+          setSyncStatus(`🟢 ${nextSavedState ? 'Saved' : 'Removed'} "${item.title.slice(0, 24)}" in Supabase`);
+          setSyncBadgeType('ok');
+        } catch (err) {
+          setSyncStatus('⚠️ Saved locally (Supabase unreachable)');
+          setSyncBadgeType('warn');
+        }
+      }, [getSlug, savedSlugs, sbUrl, sbKey, accessKey, buildRowQueryFilter]);
+
+      const confirmDeleteFromSupabase = useCallback(async () => {
+        if (!pendingDeleteItem) return;
+        setIsDeleting(true);
+        setDeleteErrorMsg('');
+
+        const cleanUrl = String(sbUrl || DEFAULT_SUPABASE_URL).trim().replace(/\/+$/, '');
+        const cleanKey = String(sbKey || DEFAULT_SUPABASE_KEY).trim();
+        const item = pendingDeleteItem;
+        const slug = getSlug(item);
+        const queryParam = buildRowQueryFilter(item);
+
+        try {
+          const deleteEndpoint = `${cleanUrl}/rest/v1/daily_research?${queryParam}`;
+          const resp = await fetch(deleteEndpoint, {
+            method: 'DELETE',
+            headers: {
+              apikey: cleanKey,
+              'x-client-info': accessKey,
+              Accept: 'application/json',
+              Prefer: 'return=representation'
+            }
+          });
+
+          if (!resp.ok) {
+            const errBody = await resp.text();
+            setDeleteErrorMsg(`Supabase rejected DELETE (HTTP ${resp.status}): ${errBody.slice(0, 120)}`);
+            setIsDeleting(false);
+            return;
+          }
+
+          const deletedRows = await resp.json();
+          if (!Array.isArray(deletedRows) || deletedRows.length === 0) {
+            setDeleteErrorMsg('Supabase returned 0 deleted rows. Check that your RLS DELETE policy is active.');
+            setIsDeleting(false);
+            return;
+          }
+
+          setEvents((prev) => prev.filter((x) => getSlug(x) !== slug && x.id !== item.id));
+          setPlaces((prev) => prev.filter((x) => getSlug(x) !== slug && x.id !== item.id));
+          setMovies((prev) => prev.filter((x) => getSlug(x) !== slug && x.id !== item.id));
+          setSavedSlugs((prev) => prev.filter((s) => s !== slug));
+
+          setSyncStatus(`🟢 Permanently deleted "${item.title.slice(0, 28)}" from Supabase`);
+          setSyncBadgeType('ok');
+          setPendingDeleteItem(null);
+        } catch (err) {
+          setDeleteErrorMsg(`Network error while deleting: ${err && err.message ? err.message : 'Failed'}`);
+        } finally {
+          setIsDeleting(false);
+        }
+      }, [pendingDeleteItem, sbUrl, sbKey, accessKey, getSlug, buildRowQueryFilter]);
+
+      const todayEventsCount = useMemo(() => {
+        return events.filter((item) => isEventHappeningToday(item, todayIso)).length;
+      }, [events, todayIso]);
+
+      const latestPlaceBatchDate = useMemo(() => {
+        if (!places || places.length === 0) return null;
+        return places.reduce((maxDate, pl) => {
+          const d = String(pl.addedDateIso || pl.date || '');
+          return d > maxDate ? d : maxDate;
+        }, '');
+      }, [places]);
+
+      const latestBatchPlacesCount = useMemo(() => {
+        if (!latestPlaceBatchDate) return 0;
+        return places.filter((pl) => String(pl.addedDateIso || pl.date || '') === latestPlaceBatchDate).length;
+      }, [places, latestPlaceBatchDate]);
+
+      const filterItems = useCallback((rawList, isEventsTab) => {
+        const q = searchQuery.toLowerCase().trim();
+        const filtered = rawList.map((item) => ({
+          ...item,
+          themeInfo: getThemeInfo(item.category, item.title)
+        })).filter((item) => {
+          if (isEventsTab && !isEventTodayOrFuture(item, todayIso)) return false;
+
+          if (!isEventsTab && showLatestBatchOnly && latestPlaceBatchDate) {
+            if (String(item.addedDateIso || item.date || '') !== latestPlaceBatchDate) {
+              return false;
+            }
+          }
+
+          const blob = `${item.title} ${item.town} ${item.venue} ${item.category} ${item.description} ${item.displayDate} ${item.addedDisplayDate || ''}`.toLowerCase();
+          const matchQ = !q || blob.includes(q);
+          const matchCounty = selectedCounty === 'all' || String(item.county).toLowerCase().includes(selectedCounty.toLowerCase());
+          const matchTimeframe = !isEventsTab || selectedTimeframe === 'all' ||
+            (selectedTimeframe === 'Today' ? isEventHappeningToday(item, todayIso) : true);
+          const matchCat = selectedCategories.length === 0 || selectedCategories.includes(item.themeInfo.label);
+
+          const matchDist = maxRadius >= 100 || item.distance === null || item.distance === undefined || item.distance <= maxRadius;
+          const matchPrice = maxPrice >= 200 || item.price === null || item.price === undefined || item.price <= maxPrice;
+          const matchStart = !isEventsTab || minStartHour <= 0 || item.startHour === null || item.startHour === undefined || item.startHour >= minStartHour;
+          const matchEnd = !isEventsTab || maxEndHour >= 24 || item.endHour === null || item.endHour === undefined || item.endHour <= maxEndHour + 0.25;
+
+          return matchQ && matchCounty && matchTimeframe && matchCat && matchDist && matchPrice && matchStart && matchEnd;
+        });
+
+        if (isEventsTab) {
+          filtered.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+        } else {
+          filtered.sort((a, b) => {
+            if (placeSortBy === 'alpha_asc') {
+              return String(a.title || '').localeCompare(String(b.title || ''));
+            }
+            if (placeSortBy === 'alpha_desc') {
+              return String(b.title || '').localeCompare(String(a.title || ''));
+            }
+            const timeA = String(a.addedTimestamp || a.addedDateIso || a.date || '');
+            const timeB = String(b.addedTimestamp || b.addedDateIso || b.date || '');
+            if (placeSortBy === 'added_asc') {
+              const cmp = timeA.localeCompare(timeB);
+              return cmp !== 0 ? cmp : String(a.title || '').localeCompare(String(b.title || ''));
+            }
+            const cmpDesc = timeB.localeCompare(timeA);
+            return cmpDesc !== 0 ? cmpDesc : String(a.title || '').localeCompare(String(b.title || ''));
+          });
+        }
+        return filtered;
+      }, [searchQuery, selectedCounty, selectedTimeframe, selectedCategories, maxRadius, maxPrice, minStartHour, maxEndHour, todayIso, showLatestBatchOnly, latestPlaceBatchDate, placeSortBy]);
+
+      const filteredEvents = useMemo(() => filterItems(events, true), [events, filterItems]);
+      const filteredPlaces = useMemo(() => filterItems(places, false), [places, filterItems]);
+
+      const filteredMovies = useMemo(() => {
+        const q = movieSearchQuery.toLowerCase().trim();
+        const list = movies.filter((m) => {
+          if (!isWithinOneMonthCutoff(m.isoDate || m.date)) return false;
+          const matchYr = movieYearFilter === 'all' || String(m.year) === movieYearFilter;
+          const matchRat = movieRatingFilter === 'all' || m.ratingType === movieRatingFilter;
+          const matchTod = !movieToddlerOnly || m.toddlerFriendly;
+          const blob = `${m.title} ${m.studio} ${m.desc} ${m.displayDate || m.date}`.toLowerCase();
+          return matchYr && matchRat && matchTod && (!q || blob.includes(q));
+        });
+        list.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+        return list;
+      }, [movies, movieYearFilter, movieRatingFilter, movieToddlerOnly, movieSearchQuery]);
+
+      const activeFilterCount =
+        selectedCategories.length +
+        (maxRadius < 100 ? 1 : 0) +
+        (maxPrice < 200 ? 1 : 0) +
+        (minStartHour > 0 ? 1 : 0) +
+        (maxEndHour < 24 ? 1 : 0);
+
+      // Render Lock Screen until access key is verified by Supabase
+      if (authState !== 'unlocked') {
+        return (
+          <div className="lock-screen-wrap">
+            <div className="lock-card">
+              <div className="lock-icon">🔒</div>
+              <h1 className="lock-title">Private Family Guide</h1>
+              <p className="lock-subtitle">Enter your access key or open your secret bookmark link to load Long Island events.</p>
+              <form className="lock-form" onSubmit={handleUnlockSubmit}>
+                <input
+                  type="password"
+                  className="lock-input"
+                  placeholder="Paste secret access key..."
+                  value={keyInput}
+                  onChange={(e) => setKeyInput(e.target.value)}
+                  disabled={authState === 'checking'}
+                  autoFocus
+                />
+                {authError && <div className="lock-error">{authError}</div>}
+                <button type="submit" className="lock-submit-btn" disabled={authState === 'checking' || !keyInput.trim()}>
+                  {authState === 'checking' ? 'Verifying with Supabase...' : 'Unlock Guide'}
+                </button>
+              </form>
+              <p className="lock-tip">
+                Tip: Open your secret bookmark URL (ending in <code>#key=...</code>) once per device to unlock automatically with no login.
+              </p>
+            </div>
+          </div>
+        );
+      }
+
+      const renderLocationCard = (item, isPlaceCard) => {
+        const themeInfo = item.themeInfo || getThemeInfo(item.category, item.title);
+        const isStarred = isItemSaved(item);
+        const mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=Sound+Beach,+NY&destination=${encodeURIComponent((item.venue ? item.venue + ', ' : '') + item.address)}`;
+        const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(item.title)}&details=${encodeURIComponent(item.description + '\n\nWebsite: ' + item.url)}&location=${encodeURIComponent((item.venue ? item.venue + ', ' : '') + item.address)}`;
+        const isFromLatestBatch = isPlaceCard && latestPlaceBatchDate && String(item.addedDateIso || item.date || '') === latestPlaceBatchDate;
+
+        return (
+          <article key={item.unique_slug || item.id} className="event-entry">
+            <div className="tags-container">
+              <span className={`badge-chip category-badge ${themeInfo.theme}`}>{themeInfo.icon} {themeInfo.label}</span>
+              <span className={`badge-chip ${String(item.county).toLowerCase().includes('nassau') ? 'county-nassau' : 'county-suffolk'}`}>🏛️ {item.county}</span>
+              {item.distance !== null && item.distance !== undefined && (
+                <span className="badge-chip distance">{item.distance <= 12 ? '🌟 Closest: ' : '🚗 '}{item.distance} mi</span>
+              )}
+              <span className="badge-chip admission">{item.admission}</span>
+              <span className="badge-chip">{item.age}</span>
+              {isPlaceCard && (
+                <span className="badge-chip added-date-badge">
+                  {isFromLatestBatch ? '✨ ' : '🗓️ '}Added: {item.addedDisplayDate || formatShortAddedDate(item.addedDateIso || item.date)}
+                </span>
+              )}
+              <div className="card-top-actions">
+                <button type="button" className={`favorite-star-btn ${isStarred ? 'starred' : ''}`} onClick={() => toggleSaved(item)}>
+                  {isStarred ? '★ Saved' : '☆ Save'}
+                </button>
+                <button
+                  type="button"
+                  className="delete-entry-btn"
+                  title="Delete from Supabase database"
+                  onClick={() => {
+                    setDeleteErrorMsg('');
+                    setPendingDeleteItem(item);
+                  }}
+                >
+                  🗑️ Delete
+                </button>
+              </div>
+            </div>
+            <h3 className="event-heading"><a href={item.url} target="_blank" rel="noopener noreferrer">{item.title}</a></h3>
+            <div className="datetime-callout-box">
+              <span>📅 {item.displayDate || item.date}</span>
+              <span>•</span>
+              <span>⏰ {item.time}</span>
+              {isPlaceCard && (
+                <>
+                  <span>•</span>
+                  <span>🆕 Added {item.addedDisplayDate || formatShortAddedDate(item.addedDateIso || item.date)}</span>
+                </>
+              )}
+            </div>
+            <div className="location-text">
+              <strong>📍 {item.town || 'Long Island'}:</strong> {item.venue ? `${item.venue}, ` : ''}{item.address} • <a href={mapsUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#0284c7', fontWeight: 700 }}>Directions</a>
+            </div>
+            <p className="desc-text">{item.description}</p>
+            <div className="link-action-area">
+              <a href={item.url} target="_blank" rel="noopener noreferrer" className="direct-url-anchor">{item.url}</a>
+              <div className="action-buttons-group">
+                {!isPlaceCard && <a href={gcalUrl} target="_blank" rel="noopener noreferrer" className="cal-button-link">📅 + Calendar</a>}
+                <a href={item.url} target="_blank" rel="noopener noreferrer" className="action-button-link">{isPlaceCard ? 'Explore Place →' : 'Event Details →'}</a>
+              </div>
+            </div>
+          </article>
+        );
+      };
+
+      const renderMovieCard = (mov, idx) => {
+        const isStarred = isItemSaved(mov);
+        const countdown = getDaysUntilRelease(mov.isoDate || mov.date);
+        const showtimesUrl = `https://www.fandango.com/search?q=${encodeURIComponent(mov.title)}`;
+        const imdbUrl = mov.imdbUrl || resolveImdbUrl(mov.title, mov.year);
+        const specificAnnouncementUrl = resolveSpecificMovieAnnouncementUrl(mov.title, mov.url);
+
+        return (
+          <article key={mov.unique_slug || mov.id} className="event-entry">
+            <div className="tags-container">
+              <span className="badge-chip" style={{ background: '#fce7f3', color: '#9d174d', borderColor: '#fbcfe8', fontWeight: 800 }}>🍿 {mov.platform}</span>
+              <span className="badge-chip admission">🏷️ {mov.rating}</span>
+              <span className="badge-chip">{mov.audience}</span>
+              {countdown && <span className="badge-chip" style={{ background: '#fef3c7', color: '#92400e', borderColor: '#fde68a', fontWeight: 800 }}>⏳ {countdown}</span>}
+              <div className="card-top-actions">
+                <button type="button" className={`favorite-star-btn ${isStarred ? 'starred' : ''}`} onClick={() => toggleSaved(mov)}>
+                  {isStarred ? '★ In Watchlist' : '☆ + Watchlist'}
+                </button>
+                <button
+                  type="button"
+                  className="delete-entry-btn"
+                  title="Delete from Supabase database"
+                  onClick={() => {
+                    setDeleteErrorMsg('');
+                    setPendingDeleteItem(mov);
+                  }}
+                >
+                  🗑️ Delete
+                </button>
+              </div>
+            </div>
+            <h3 className="event-heading"><a href={specificAnnouncementUrl} target="_blank" rel="noopener noreferrer">{idx + 1}. {mov.title}</a></h3>
+            <div className="datetime-callout-box" style={{ background: '#fdf4ff', borderColor: '#d946ef', color: '#701a75' }}>
+              <span>🎟️ RELEASE DATE: {mov.displayDate || mov.date}</span><span>•</span><span>🏢 {mov.studio}</span>
+            </div>
+            <p className="desc-text">{mov.desc}</p>
+            <div className="link-action-area" style={{ backgroundColor: '#fdf2f8', borderColor: '#fbcfe8' }}>
+              <a href={specificAnnouncementUrl} target="_blank" rel="noopener noreferrer" className="direct-url-anchor" style={{ color: '#be185d' }}>{specificAnnouncementUrl}</a>
+              <div className="action-buttons-group">
+                <a href={imdbUrl} target="_blank" rel="noopener noreferrer" className="imdb-button-link">🎬 IMDb</a>
+                <a href={showtimesUrl} target="_blank" rel="noopener noreferrer" className="action-button-link">🎟️ Fandango</a>
+                <a href={specificAnnouncementUrl} target="_blank" rel="noopener noreferrer" className="action-button-link" style={{ background: '#be185d' }}>Announcement →</a>
+              </div>
+            </div>
+          </article>
+        );
+      };
+
+      const savedEventsList = events.filter(isItemSaved);
+      const savedPlacesList = places.filter(isItemSaved);
+      const savedMoviesList = movies.filter(isItemSaved);
+      const totalSaved = savedEventsList.length + savedPlacesList.length + savedMoviesList.length;
+
+      return (
+        <div className="main-container">
+          <header className="top-card-header">
+            <h1 className="top-title">
+              {activeView === 'events' && 'Long Island Family Events'}
+              {activeView === 'places' && 'Places to Explore on Long Island'}
+              {activeView === 'movies' && 'Upcoming Kids Movies in Theaters'}
+              {activeView === 'saved' && `Saved Watchlist (${totalSaved})`}
+            </h1>
+            <p className="top-subtitle">
+              {activeView === 'events' && 'Live synced from your Supabase daily_research table (Today & upcoming dates only)'}
+              {activeView === 'places' && 'Year-round nature preserves, state parks, historic estates, and farms (Sorted by Latest Additions)'}
+              {activeView === 'movies' && 'Confirmed big-screen theatrical releases (auto-hides releases older than 30 days)'}
+              {activeView === 'saved' && 'Your bookmarked family events, places to explore, and upcoming movies'}
+            </p>
+
+            <div className="sync-row">
+              <span className={`synced-pill ${syncBadgeType === 'ok' ? '' : syncBadgeType === 'err' ? 'err' : 'warn'}`}>
+                {syncStatus}
+              </span>
+              <button type="button" className="sync-btn" onClick={() => syncFromSupabase(sbUrl, sbKey, accessKey)}>
+                🔄 Sync Now
+              </button>
+              <button type="button" className="sync-btn" onClick={() => setShowDbConfig((v) => !v)}>
+                ⚙️ Supabase Settings
+              </button>
+              <button type="button" className="sync-btn" onClick={lockApp} title="Clear saved key from this device">
+                🔒 Lock
+              </button>
+            </div>
+
+            {showDbConfig && (
+              <div style={{ marginBottom: '14px', padding: '12px', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0f172a' }}>
+                  Connected to Supabase (<code>public.daily_research</code>)
+                </div>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <input
+                    type="text"
+                    className="search-field"
+                    style={{ flex: 1 }}
+                    placeholder="Supabase Project URL"
+                    value={sbUrl}
+                    onChange={(e) => setSbUrl(e.target.value)}
+                  />
+                  <input
+                    type="text"
+                    className="search-field"
+                    style={{ flex: 1 }}
+                    placeholder="Publishable Key (sb_publishable_...)"
+                    value={sbKey}
+                    onChange={(e) => setSbKey(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="action-button-link"
+                    onClick={() => {
+                      safeSaveJSON(STORAGE_KEY_SB_CFG, { url: sbUrl.trim(), key: sbKey.trim() });
+                      setShowDbConfig(false);
+                      syncFromSupabase(sbUrl.trim(), sbKey.trim(), accessKey);
+                    }}
+                  >
+                    Save & Sync
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <nav className="segmented-nav">
+              <button type="button" className={`seg-tab-btn ${activeView === 'events' ? 'active' : ''}`} onClick={() => setActiveView('events')}>
+                <span className="seg-tab-label">Family Events</span>
+                <span className="seg-count">{filteredEvents.length}</span>
+              </button>
+              <button type="button" className={`seg-tab-btn ${activeView === 'places' ? 'active' : ''}`} onClick={() => setActiveView('places')}>
+                <span className="seg-tab-label">Places to Explore</span>
+                <span className="seg-count">{filteredPlaces.length}</span>
+              </button>
+              <button type="button" className={`seg-tab-btn ${activeView === 'movies' ? 'active' : ''}`} onClick={() => setActiveView('movies')}>
+                <span className="seg-tab-label">Kids Movies</span>
+                <span className="seg-count">{filteredMovies.length}</span>
+              </button>
+              <button type="button" className={`seg-tab-btn ${activeView === 'saved' ? 'active' : ''}`} onClick={() => setActiveView('saved')}>
+                <span className="seg-tab-label">Saved</span>
+                <span className="seg-count">{totalSaved}</span>
+              </button>
+            </nav>
+
+            {(activeView === 'events' || activeView === 'places') && (
+              <div className="controls-wrapper">
+                <div className="nav-top-row">
+                  <div className="tab-group">
+                    {activeView === 'events' && (
+                      <>
+                        <button type="button" className={`tab-btn ${selectedTimeframe === 'all' ? 'active' : ''}`} onClick={() => setSelectedTimeframe('all')}>All Dates ({events.length})</button>
+                        <button type="button" className={`tab-btn ${selectedTimeframe === 'Today' ? 'active' : ''}`} onClick={() => setSelectedTimeframe('Today')}>Today ({todayEventsCount})</button>
+                      </>
+                    )}
+                    {activeView === 'places' && (
+                      <button
+                        type="button"
+                        className={`tab-btn batch-tab ${showLatestBatchOnly ? 'active' : ''}`}
+                        onClick={() => setShowLatestBatchOnly((v) => !v)}
+                        title={latestPlaceBatchDate ? `Show only places added on ${formatShortAddedDate(latestPlaceBatchDate)}` : 'Show latest batch'}
+                      >
+                        ✨ Latest Batch {latestPlaceBatchDate ? `(${formatShortAddedDate(latestPlaceBatchDate)} • ${latestBatchPlacesCount})` : `(${latestBatchPlacesCount})`}
+                      </button>
+                    )}
+                    <button type="button" className={`tab-btn ${activeView === 'places' ? 'green-tab' : ''} ${selectedCounty === 'all' ? 'active' : ''}`} onClick={() => setSelectedCounty('all')}>All LI</button>
+                    <button type="button" className={`tab-btn ${activeView === 'places' ? 'green-tab' : ''} ${selectedCounty === 'Suffolk' ? 'active' : ''}`} onClick={() => setSelectedCounty('Suffolk')}>Suffolk</button>
+                    <button type="button" className={`tab-btn ${activeView === 'places' ? 'green-tab' : ''} ${selectedCounty === 'Nassau' ? 'active' : ''}`} onClick={() => setSelectedCounty('Nassau')}>Nassau</button>
+                  </div>
+
+                  <div className="search-and-sort-group">
+                    <input type="text" className="search-field" placeholder="Search town, activity..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+                    {activeView === 'places' && (
+                      <select
+                        className="sort-select"
+                        value={placeSortBy}
+                        onChange={(e) => setPlaceSortBy(e.target.value)}
+                      >
+                        <option value="added_desc">Sort: Date Added (Newest ↓)</option>
+                        <option value="added_asc">Sort: Date Added (Oldest ↑)</option>
+                        <option value="alpha_asc">Sort: Alphabetical (A → Z)</option>
+                        <option value="alpha_desc">Sort: Alphabetical (Z → A)</option>
+                      </select>
+                    )}
+                    <button type="button" className={`filter-toggle-btn ${activeFilterCount > 0 ? 'active-filters' : ''}`} onClick={() => setShowFiltersDrawer((v) => !v)}>
+                      <span>🎛️ {showFiltersDrawer ? 'Hide Filters' : 'Filters & Sliders'}</span>
+                      {activeFilterCount > 0 && <span className="filter-badge-dot">{activeFilterCount}</span>}
+                    </button>
+                  </div>
+                </div>
+
+                {showFiltersDrawer && (
+                  <div className="collapsible-drawer">
+                    <div className="category-chips-row">
+                      <button type="button" className={`category-chip-btn ${selectedCategories.length === 0 ? 'active' : ''}`} onClick={() => setSelectedCategories([])}>All Categories</button>
+                      {CATEGORY_LIST.map((cat) => (
+                        <button key={cat.name} type="button" className={`category-chip-btn ${selectedCategories.includes(cat.name) ? 'active' : ''}`} onClick={() => setSelectedCategories((prev) => prev.includes(cat.name) ? prev.filter((c) => c !== cat.name) : [...prev, cat.name])}>
+                          <span>{cat.icon}</span> {cat.name}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="sliders-panel">
+                      <div className="slider-box">
+                        <div className="slider-title-row"><span className="slider-title-text">🚗 Max Distance:</span><span className="slider-val-badge green">{maxRadius >= 100 ? 'All LI (100 mi)' : `≤ ${maxRadius} mi`}</span></div>
+                        <input type="range" className="draggable-range" min="5" max="100" step="5" value={maxRadius} onChange={(e) => setMaxRadius(Number(e.target.value))} />
+                        <div className="preset-pills-row">
+                          <button type="button" className="preset-pill-btn" onClick={() => setMaxRadius(15)}>≤ 15 mi</button>
+                          <button type="button" className="preset-pill-btn" onClick={() => setMaxRadius(30)}>≤ 30 mi</button>
+                          <button type="button" className="preset-pill-btn" onClick={() => setMaxRadius(100)}>All LI</button>
+                        </div>
+                      </div>
+                      <div className="slider-box">
+                        <div className="slider-title-row"><span className="slider-title-text">💵 Max Price:</span><span className="slider-val-badge">{maxPrice === 0 ? 'Free Only' : maxPrice >= 200 ? 'Any Price' : `≤ $${maxPrice}`}</span></div>
+                        <input type="range" className="draggable-range" min="0" max="200" step="5" value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} />
+                        <div className="preset-pills-row">
+                          <button type="button" className="preset-pill-btn" onClick={() => setMaxPrice(0)}>Free</button>
+                          <button type="button" className="preset-pill-btn" onClick={() => setMaxPrice(20)}>≤ $20</button>
+                          <button type="button" className="preset-pill-btn" onClick={() => setMaxPrice(200)}>Any</button>
+                        </div>
+                      </div>
+                      {activeView === 'events' && (
+                        <>
+                          <div className="slider-box">
+                            <div className="slider-title-row"><span className="slider-title-text">⏰ Starts After:</span><span className="slider-val-badge amber">{formatHourLabel(minStartHour)}</span></div>
+                            <input type="range" className="draggable-range" min="0" max="20" step="1" value={minStartHour} onChange={(e) => setMinStartHour(Number(e.target.value))} />
+                            <div className="preset-pills-row">
+                              <button type="button" className="preset-pill-btn" onClick={() => setMinStartHour(0)}>Any</button>
+                              <button type="button" className="preset-pill-btn" onClick={() => setMinStartHour(9)}>9 AM</button>
+                              <button type="button" className="preset-pill-btn" onClick={() => setMinStartHour(12)}>12 PM</button>
+                            </div>
+                          </div>
+                          <div className="slider-box">
+                            <div className="slider-title-row"><span className="slider-title-text">⌛ Ends Before:</span><span className="slider-val-badge indigo">{formatHourLabel(maxEndHour)}</span></div>
+                            <input type="range" className="draggable-range" min="10" max="24" step="1" value={maxEndHour} onChange={(e) => setMaxEndHour(Number(e.target.value))} />
+                            <div className="preset-pills-row">
+                              <button type="button" className="preset-pill-btn" onClick={() => setMaxEndHour(14)}>2 PM</button>
+                              <button type="button" className="preset-pill-btn" onClick={() => setMaxEndHour(18)}>6 PM</button>
+                              <button type="button" className="preset-pill-btn" onClick={() => setMaxEndHour(24)}>Any</button>
+                            </div>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeView === 'movies' && (
+              <div className="nav-top-row">
+                <div className="tab-group">
+                  <button type="button" className={`movie-pill-btn ${movieYearFilter === 'all' && movieRatingFilter === 'all' && !movieToddlerOnly ? 'active' : ''}`} onClick={() => { setMovieYearFilter('all'); setMovieRatingFilter('all'); setMovieToddlerOnly(false); }}>All</button>
+                  <button type="button" className={`movie-pill-btn ${movieYearFilter === '2026' ? 'active' : ''}`} onClick={() => setMovieYearFilter('2026')}>2026</button>
+                  <button type="button" className={`movie-pill-btn ${movieYearFilter === '2027' ? 'active' : ''}`} onClick={() => setMovieYearFilter('2027')}>2027</button>
+                  <button type="button" className={`movie-pill-btn ${movieRatingFilter === 'g' ? 'active' : ''}`} onClick={() => setMovieRatingFilter(movieRatingFilter === 'g' ? 'all' : 'g')}>G & Mild PG</button>
+                  <button type="button" className={`movie-pill-btn ${movieToddlerOnly ? 'active' : ''}`} onClick={() => setMovieToddlerOnly((v) => !v)}>🧸 Toddler Friendly</button>
+                </div>
+                <input type="text" className="search-field" placeholder="Search movies, studios..." value={movieSearchQuery} onChange={(e) => setMovieSearchQuery(e.target.value)} />
+              </div>
+            )}
+          </header>
+
+          {activeView === 'events' && (
+            <div>
+              {filteredEvents.length === 0 ? (
+                <div style={{ padding: '32px 20px', textAlign: 'center', color: '#64748b' }}>
+                  {selectedTimeframe === 'Today' ? (
+                    <>
+                      <p style={{ fontWeight: 700, color: '#0f172a', marginBottom: '6px' }}>No events in the database are scheduled specifically for Today ({formatDisplayDate(todayIso)}).</p>
+                      <button type="button" className="tab-btn active" onClick={() => setSelectedTimeframe('all')}>View All Upcoming Dates ({events.length})</button>
+                    </>
+                  ) : (
+                    <p>No upcoming events match your current filters.</p>
+                  )}
+                </div>
+              ) : (
+                filteredEvents.map((ev) => renderLocationCard(ev, false))
+              )}
+            </div>
+          )}
+
+          {activeView === 'places' && (
+            <div>
+              {filteredPlaces.length === 0 ? (
+                <div style={{ padding: '32px 20px', textAlign: 'center', color: '#64748b' }}>
+                  <p style={{ fontWeight: 700, color: '#0f172a', marginBottom: '6px' }}>No places match your current filter selection.</p>
+                  {showLatestBatchOnly && (
+                    <button type="button" className="tab-btn green-tab active" onClick={() => setShowLatestBatchOnly(false)}>
+                      Show All Places ({places.length})
+                    </button>
+                  )}
+                </div>
+              ) : (
+                filteredPlaces.map((pl) => renderLocationCard(pl, true))
+              )}
+            </div>
+          )}
+
+          {activeView === 'movies' && <div>{filteredMovies.map((m, idx) => renderMovieCard(m, idx))}</div>}
+
+          {activeView === 'saved' && (
+            <div>
+              {totalSaved === 0 ? (
+                <div style={{ padding: '36px 20px', textAlign: 'center', color: '#64748b' }}>
+                  Click <strong>"☆ Save"</strong> on any card to bookmark it here.
+                </div>
+              ) : (
+                <div>
+                  {savedEventsList.length > 0 && (
+                    <div>
+                      <div className="section-bar">📅 Saved Family Events ({savedEventsList.length})</div>
+                      {savedEventsList.map((e) => renderLocationCard(e, false))}
+                    </div>
+                  )}
+                  {savedPlacesList.length > 0 && (
+                    <div>
+                      <div className="section-bar">🌲 Saved Places to Explore ({savedPlacesList.length})</div>
+                      {savedPlacesList.map((p) => renderLocationCard(p, true))}
+                    </div>
+                  )}
+                  {savedMoviesList.length > 0 && (
+                    <div>
+                      <div className="section-bar">🎬 Saved Kids Movies ({savedMoviesList.length})</div>
+                      {savedMoviesList.map((m, idx) => renderMovieCard(m, idx))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Delete Confirmation Modal — Always centered in the current viewport */}
+          {pendingDeleteItem && (
+            <div className="modal-backdrop" onClick={() => !isDeleting && setPendingDeleteItem(null)}>
+              <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+                <div className="modal-title">🗑️ Confirm Permanent Deletion</div>
+                <div className="modal-body">
+                  Are you sure you want to permanently delete <strong>"{pendingDeleteItem.title}"</strong>? This will remove the entry from your view and delete it from your Supabase <code>daily_research</code> database.
+                  {deleteErrorMsg && (
+                    <div style={{ marginTop: '10px', padding: '8px 10px', background: '#fee2e2', border: '1px solid #fca5a5', borderRadius: '6px', color: '#991b1b', fontSize: '0.78rem' }}>
+                      {deleteErrorMsg}
+                    </div>
+                  )}
+                </div>
+                <div className="modal-actions">
+                  <button type="button" className="btn-cancel" disabled={isDeleting} onClick={() => setPendingDeleteItem(null)}>
+                    Cancel
+                  </button>
+                  <button type="button" className="btn-danger" disabled={isDeleting} onClick={confirmDeleteFromSupabase}>
+                    {isDeleting ? 'Deleting...' : 'Yes, Delete Permanently'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <footer className="feed-footer">
+            <p><strong>Long Island 3-Tab Family Guide</strong> • Private Sync with Supabase (<code>public.daily_research</code>)</p>
+          </footer>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<LongIslandSupabaseApp />);
+  </script>
+</body>
+</html>
